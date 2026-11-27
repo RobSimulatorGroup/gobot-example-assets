@@ -1,21 +1,30 @@
 name: Publish example asset
 on:
   push:
-    tags: [g1-track-dance2-v1, gaussian-playroom-v1]
+    branches: [main]
+  workflow_dispatch:
 permissions:
   contents: write
 jobs:
   release:
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        tag: [g1-track-dance2-v1, gaussian-playroom-v1]
     steps:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
       - name: Verify and publish the tagged asset
         env:
+          TAG: ${{ matrix.tag }}
           GH_TOKEN: ${{ github.token }}
         run: |
-          case "$GITHUB_REF_NAME" in
+          if gh release view "$TAG" --json assets --jq '.assets[].name' | grep -q .; then
+            exit 0
+          fi
+          case "$TAG" in
             g1-track-dance2-v1)
               asset=g1-track/g1-track-deployment.zip
               digest=01fef329f4d31707d6f0ad9f1740771b62444223fb6b7878924f9fac0a28321d
@@ -28,5 +37,5 @@ jobs:
               ;;
           esac
           echo "$digest  $asset" | sha256sum --check
-          gh release create "$GITHUB_REF_NAME" "$asset" --verify-tag \
-            --title "$GITHUB_REF_NAME" --notes "SHA-256: \`$digest\`. See README for provenance and terms."
+          gh release create "$TAG" "$asset" --verify-tag \
+            --title "$TAG" --notes "SHA-256: \`$digest\`. See README for provenance and terms."
