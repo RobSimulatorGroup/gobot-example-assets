@@ -1,0 +1,32 @@
+name: Publish example asset
+on:
+  push:
+    tags: [g1-track-dance2-v1, gaussian-playroom-v1]
+permissions:
+  contents: write
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Verify and publish the tagged asset
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          case "$GITHUB_REF_NAME" in
+            g1-track-dance2-v1)
+              asset=g1-track/g1-track-deployment.zip
+              digest=01fef329f4d31707d6f0ad9f1740771b62444223fb6b7878924f9fac0a28321d
+              ;;
+            gaussian-playroom-v1)
+              asset=playroom-7000.ply
+              digest=201bc92b65594727a3ecfbe7e658c09ac3f8be753e2e2024047cd3ea1fe31d8c
+              curl --fail --location --retry 3 --output "$asset" \
+                https://huggingface.co/datasets/Voxel51/gaussian_splatting/resolve/ed0588b29edea35e36dad784f73c1f502cc8a0d2/FO_dataset/playroom/point_cloud/iteration_7000/point_cloud.ply
+              ;;
+          esac
+          echo "$digest  $asset" | sha256sum --check
+          gh release create "$GITHUB_REF_NAME" "$asset" --verify-tag \
+            --title "$GITHUB_REF_NAME" --notes "SHA-256: \`$digest\`. See README for provenance and terms."
