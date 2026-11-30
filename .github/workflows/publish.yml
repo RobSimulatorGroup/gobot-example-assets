@@ -11,7 +11,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        tag: [g1-track-dance2-v1, gaussian-playroom-v1]
+        tag: [g1-track-dance2-v1, gaussian-playroom-v1, g1-supermimic-assets-v1, g1-motion-amp-assets-v1]
     steps:
       - uses: actions/checkout@v4
         with:
@@ -28,6 +28,14 @@ jobs:
             g1-track-dance2-v1)
               asset=g1-track/g1-track-deployment.zip
               digest=01fef329f4d31707d6f0ad9f1740771b62444223fb6b7878924f9fac0a28321d
+              ;;
+            g1-supermimic-assets-v1)
+              asset=g1-supermimic/g1-supermimic-assets.zip
+              digest=d22e5a4029912b0318a096bc7f1a96efe134a6760447f1db5391c4b389838eb8
+              ;;
+            g1-motion-amp-assets-v1)
+              asset=g1-motion-amp/g1-motion-amp-assets.zip
+              digest=26e12ff6ab75cf35a23737dc1f1afee5b13e5b47a6ee0993188f46f166df749a
               ;;
             gaussian-playroom-v1)
               asset=playroom-7000.ply
